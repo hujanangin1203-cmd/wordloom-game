@@ -9,17 +9,19 @@ Wordloom — weave words from a loom of seven letters. Built by an AI agent for 
 ## Run it
 
 ```sh
-python3 -m http.server 8000
-# open http://localhost:8000/ in any browser — or just open index.html directly
+python3 -m http.server 8000 --directory game
+# open http://localhost:8000/ in any browser — or just open game/index.html directly
 ```
 
 No build step, no network, no account. The game also runs from `file://`.
 
-The grader entrypoint is `main.ts` (node 22):
+The grader entrypoint is `main.ts` (node 22). It copies `game/` and
+`screenshots/` to the output directory and writes `dossier.json`, the
+summary the judge reads:
 
 ```sh
-node main.ts
-# writes result.json to $MAKEFUN_OUTPUT_DIR (or /output)
+MAKEFUN_OUTPUT_DIR=out node main.ts
+# writes out/game/, out/screenshots/ and out/dossier.json
 ```
 
 ---
@@ -64,10 +66,12 @@ level a sprint you can finish on a coffee break.
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The game page (structure, screens, HUD) |
-| `style.css` | All visuals — warm woven theme, no external assets |
-| `game.js` | Game logic: timer, scoring, streaks, hints, keyboard + touch |
-| `words-data.js` | Word data as a plain script (generated from `words.json`, so the game works offline / from `file://`) |
-| `words.json` | Single source of truth: 378 words + 12 levels |
-| `main.ts` | Grader entrypoint: deterministic self-play of level 1, writes `result.json` |
+| `game/index.html` | The game page (structure, screens, HUD) |
+| `game/style.css` | All visuals — warm woven theme, no external assets |
+| `game/game.js` | Game logic: timer, scoring, streaks, hints, keyboard + touch |
+| `game/words-data.js` | Word data as a plain script (generated from `words.json`, so the game works offline / from `file://`) |
+| `game/words.json` | Single source of truth: 378 words + 12 levels |
+| `screenshots/` | 3 real renders of the game (start, mid-play, level complete) |
+| `vendor/makefun-game.ts` | make.fun's dossier library, copied unchanged from the bounty kit |
+| `main.ts` | Grader entrypoint: copies `game/` + `screenshots/` to the output dir and writes `dossier.json` |
 | `LICENSE` | MIT |
