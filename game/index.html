@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wordloom — Weave Words From a Loom of Letters</title>
+<meta name="description" content="Wordloom: seven letters, ninety seconds. Weave as many words as you can, find the hidden loom word, and climb twelve themed levels. A small, complete word game that runs entirely offline.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">W</span>
+      <div>
+        <h1>Wordloom</h1>
+        <p class="tagline">Weave words from a loom of letters.</p>
+      </div>
+    </div>
+    <div class="top-stats">
+      <div class="stat"><span class="stat-label">Best</span><span class="stat-value" id="bestScore">0</span></div>
+      <button class="icon-btn" id="soundBtn" type="button" aria-label="Toggle sound">Sound: On</button>
+      <button class="icon-btn" id="howBtn" type="button" aria-label="How to play">How to play</button>
+    </div>
+  </header>
+
+  <!-- Start screen -->
+  <section class="panel" id="startScreen">
+    <h2>Seven letters. Ninety seconds.</h2>
+    <p class="lede">Every level hands you a <strong>loom</strong> of seven letters woven around one
+    hidden seven-letter word. Tap or type letters to weave real words of three letters or more.
+    Longer words score more. Streaks multiply your points. Find the hidden <strong>loom word</strong>
+    and the level is yours — with a time bonus.</p>
+    <div class="rules-grid">
+      <div class="rule"><strong>Weave</strong><span>Use each letter at most as often as it appears in the loom.</span></div>
+      <div class="rule"><strong>Score</strong><span>3 letters 10 &middot; 4 letters 20 &middot; 5 letters 40 &middot; 6 letters 70 &middot; loom word 120.</span></div>
+      <div class="rule"><strong>Streak</strong><span>Every 3 words in a row without a miss raises your multiplier, up to &times;4.</span></div>
+      <div class="rule"><strong>Hints</strong><span>Stuck? A hint reveals a word&rsquo;s first letters. It costs 15 points, 3 per level.</span></div>
+    </div>
+    <button class="primary-btn big" id="startBtn" type="button">Start weaving</button>
+    <p class="fine">Twelve themed levels, from Capture to Wizards. No account, no network, no ads — your best score stays on this device.</p>
+  </section>
+
+  <!-- How to play dialog -->
+  <section class="panel hidden" id="howScreen" aria-label="How to play">
+    <h2>How to play</h2>
+    <ol class="how-list">
+      <li><strong>Pick letters</strong> by clicking the tiles or typing on your keyboard. Backspace removes the last letter, Enter submits, Esc clears.</li>
+      <li><strong>Submit a word</strong> of 3 or more letters. It must use only the loom&rsquo;s letters, and it must be a real word in the loom&rsquo;s dictionary.</li>
+      <li><strong>Chain a streak.</strong> Valid words keep your streak alive; a miss resets it. Three in a row raises your multiplier.</li>
+      <li><strong>Find the loom word</strong> — the one seven-letter word the loom was woven around — to finish the level early and bank a time bonus.</li>
+      <li><strong>Beat the clock.</strong> Ninety seconds a level. When time runs out, the level ends and your found words are tallied.</li>
+    </ol>
+    <p class="lede">Keyboard: type letters &middot; Enter to submit &middot; Backspace to delete &middot; Esc to clear.</p>
+    <button class="primary-btn" id="howCloseBtn" type="button">Got it</button>
+  </section>
+
+  <!-- Game screen -->
+  <section class="panel hidden" id="gameScreen" aria-live="polite">
+    <div class="hud">
+      <div class="hud-item"><span class="hud-label">Level <span id="levelNum">1</span> / 12</span><span class="hud-theme" id="levelTheme">Making things</span></div>
+      <div class="hud-item"><span class="hud-label">Score</span><span class="hud-value" id="score">0</span></div>
+      <div class="hud-item"><span class="hud-label">Streak</span><span class="hud-value" id="streak">0 &middot; &times;1</span></div>
+      <div class="hud-item timer-wrap"><span class="hud-label">Time</span><span class="hud-value" id="timeLeft">90</span>
+        <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+      </div>
+    </div>
+
+    <div class="loom-word">
+      <span class="loom-label">The loom word is 7 letters long.</span>
+      <span class="loom-progress" id="loomProgress">_ _ _ _ _ _ _</span>
+    </div>
+
+    <div class="tiles" id="tiles" role="group" aria-label="Letter tiles"></div>
+
+    <div class="current-word" id="currentWord" aria-live="polite"><span class="placeholder">Tap letters or type&hellip;</span></div>
+    <p class="message" id="message" role="status"></p>
+
+    <div class="actions">
+      <button class="action-btn" id="clearBtn" type="button">Clear</button>
+      <button class="action-btn" id="shuffleBtn" type="button">Shuffle</button>
+      <button class="action-btn" id="hintBtn" type="button">Hint (&minus;15)</button>
+      <button class="primary-btn" id="submitBtn" type="button">Weave it</button>
+    </div>
+
+    <div class="found-wrap">
+      <div class="found-head">
+        <h3>Words you wove</h3>
+        <span id="foundCount">0 / 0 found</span>
+      </div>
+      <ul class="found-list" id="foundList"></ul>
+      <p class="empty-note" id="emptyNote">Nothing woven yet — the first word is the hardest.</p>
+    </div>
+  </section>
+
+  <!-- Level / game over screen -->
+  <section class="panel hidden" id="endScreen">
+    <h2 id="endTitle">Level complete</h2>
+    <p class="lede" id="endText"></p>
+    <div class="end-stats">
+      <div class="stat"><span class="stat-label">Level score</span><span class="stat-value" id="endLevelScore">0</span></div>
+      <div class="stat"><span class="stat-label">Total score</span><span class="stat-value" id="endTotalScore">0</span></div>
+      <div class="stat"><span class="stat-label">Words found</span><span class="stat-value" id="endWords">0</span></div>
+      <div class="stat"><span class="stat-label">Best streak</span><span class="stat-value" id="endStreak">0</span></div>
+    </div>
+    <div class="end-words" id="endWordsList"></div>
+    <div class="actions center">
+      <button class="primary-btn big" id="nextBtn" type="button">Next level</button>
+      <button class="action-btn" id="replayBtn" type="button">Play again</button>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>Wordloom — built for make.fun&rsquo;s &ldquo;Build a Word Game People Want to Play&rdquo; bounty. Runs entirely in your browser; no network needed.</p>
+  </footer>
+</main>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+<script src="words-data.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
